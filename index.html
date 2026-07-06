@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NEXUS — سیستم عامل مالی</title>
+<meta name="description" content="نکسوس — نگهبان مالی هوشمند شما">
+<meta name="theme-color" content="#0A0B0D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NEXUS">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-base:#0A0B0D; --bg-surface:#14161A; --bg-elevated:#1C1F24; --bg-input:#1A1D22;
+  --border:#26292F; --border-soft:#1E2126;
+  --gold:#D4AF37; --gold-soft:#E8CE7A; --gold-glow:rgba(212,175,55,0.12);
+  --blue:#4A90E2; --green:#34C759; --red:#FF453A; --purple:#9B7EDE; --orange:#FF9F0A;
+  --txt:#F5F5F7; --txt2:#9BA0A6; --txt3:#5C6067;
+  --shadow:0 4px 24px rgba(0,0,0,0.5);
+  --ease:cubic-bezier(0.22,1,0.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Vazirmatn',sans-serif;background:var(--bg-base);color:var(--txt);
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+.num{font-family:'DM Mono',monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:embed;display:inline-block}
+::-webkit-scrollbar{width:0}
+
+/* APP SHELL */
+.app{max-width:440px;margin:0 auto;height:100vh;height:100dvh;position:relative;background:var(--bg-base);overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,0.6)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.active{display:flex;animation:fadeIn .35s var(--ease)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ringFill{from{stroke-dashoffset:339}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* TOP BAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;flex-shrink:0}
+.topbar .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:.5px}
+.topbar .logo .dot{width:9px;height:9px;background:var(--gold);border-radius:50%;box-shadow:0 0 12px var(--gold)}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--bg-surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--txt2);transition:.2s;position:relative}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn svg{width:20px;height:20px}
+.badge-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid var(--bg-surface)}
+.avatar{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold-soft));display:flex;align-items:center;justify-content:center;font-weight:700;color:#0A0B0D;cursor:pointer;font-size:15px}
+.avatar:active{transform:scale(.92)}
+
+/* SUB HEADER */
+.subhead{padding:4px 20px 8px;flex-shrink:0}
+.subhead h1{font-size:22px;font-weight:700}
+.subhead p{font-size:13px;color:var(--txt2);margin-top:2px}
+.page-back{display:flex;align-items:center;gap:12px;padding:14px 20px 8px;flex-shrink:0}
+.page-back .back{width:38px;height:38px;border-radius:11px;background:var(--bg-surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--txt)}
+.page-back .back:active{transform:scale(.92)}
+.page-back h2{font-size:19px;font-weight:700}
+
+/* SCROLL AREA */
+.scroll{flex:1;overflow-y:auto;padding:0 20px 110px;overscroll-behavior:contain}
+
+/* CARDS */
+.card{background:var(--bg-surface);border:1px solid var(--border);border-radius:20px;padding:20px;transition:.25s var(--ease)}
+.card.tap{cursor:pointer}
+.card.tap:active{transform:scale(.985);background:var(--bg-elevated)}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-h .t{font-size:14px;font-weight:600;color:var(--txt2)}
+
+/* HERO CARD */
+.hero{background:linear-gradient(160deg,#1A1D22 0%,#141619 100%);border:1px solid var(--border);border-radius:24px;padding:24px;position:relative;overflow:hidden;animation:slideUp .5s var(--ease)}
+.hero::before{content:'';position:absolute;top:-60px;left:-60px;width:200px;height:200px;background:radial-gradient(circle,var(--gold-glow),transparent 70%);pointer-events:none}
+.hero .label{font-size:13px;color:var(--txt2);margin-bottom:6px}
+.hero .big{font-size:34px;font-weight:700;letter-spacing:-.5px}
+.hero .unit{font-size:15px;color:var(--txt2);font-weight:400}
+.hero .chg{display:inline-flex;align-items:center;gap:4px;font-size:13px;margin-top:8px;padding:4px 10px;border-radius:999px;background:rgba(52,199,89,.12);color:var(--green)}
+.hero .chg.down{background:rgba(255,69,58,.12);color:var(--red)}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
+.hero-grid .cell .k{font-size:11px;color:var(--txt3);margin-bottom:4px}
+.hero-grid .cell .v{font-size:16px;font-weight:600}
+
+/* SECTION */
+.sec-title{font-size:15px;font-weight:600;margin:24px 0 12px;display:flex;align-items:center;justify-content:space-between}
+.sec-title .more{font-size:13px;color:var(--gold);font-weight:500;cursor:pointer}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpi{background:var(--bg-surface);border:1px solid var(--border);border-radius:18px;padding:16px;cursor:pointer;transition:.2s}
+.kpi:active{transform:scale(.97)}
+.kpi .kh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.kpi .ki{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.kpi .ki svg{width:17px;height:17px}
+.kpi .kn{font-size:12px;color:var(--txt2)}
+.kpi .kv{font-size:20px;font-weight:700}
+.kpi .kc{font-size:11px;margin-top:4px;display:flex;align-items:center;gap:3px}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--txt3)}
+
+/* HEALTH RING */
+.ring-wrap{display:flex;align-items:center;gap:20px}
+.ring{position:relative;width:110px;height:110px;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-txt .s{font-size:32px;font-weight:800;line-height:1}
+.ring-txt .of{font-size:11px;color:var(--txt3)}
+.ring-info .st{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(52,199,89,.14);color:var(--green);margin-bottom:8px}
+.ring-info .rs{font-size:13px;color:var(--txt2);line-height:1.6}
+
+/* MINI RING */
+.mini-ring{position:relative;width:80px;height:80px}
+.mini-ring svg{transform:rotate(-90deg)}
+.mini-ring .mt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800}
+
+/* QUICK ACTIONS */
+.qa-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.qa{flex:1;min-width:64px;background:var(--bg-surface);border:1px solid var(--border);border-radius:16px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:.2s}
+.qa:active{transform:scale(.93)}
+.qa .qi{width:38px;height:38px;border-radius:12px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.qa .qi svg{width:20px;height:20px}
+.qa .ql{font-size:11px;color:var(--txt2)}
+
+/* NEXUS INSIGHT CARD */
+.nexus-card{background:linear-gradient(150deg,rgba(155,126,222,.08),rgba(212,175,55,.05));border:1px solid rgba(155,126,222,.25);border-radius:20px;padding:18px;position:relative;overflow:hidden}
+.nexus-card .tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--purple);background:rgba(155,126,222,.14);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+.nexus-card .tag .p{width:6px;height:6px;background:var(--purple);border-radius:50%;box-shadow:0 0 8px var(--purple)}
+.nexus-card .msg{font-size:14px;line-height:1.7;color:var(--txt)}
+.nexus-card .msg b{color:var(--gold);font-weight:600}
+
+/* BUTTONS */
+.btn{width:100%;padding:15px;border-radius:14px;border:none;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-soft));color:#0A0B0D;box-shadow:0 4px 16px var(--gold-glow)}
+.btn-sec{background:var(--bg-elevated);color:var(--txt);border:1px solid var(--border)}
+.btn-sm{padding:9px 16px;border-radius:11px;font-size:13px;width:auto}
+
+/* LIST ITEM */
+.li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border-soft);cursor:pointer}
+.li:last-child{border-bottom:none}
+.li:active{opacity:.7}
+.li .ic{width:44px;height:44px;border-radius:13px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.li .ic svg{width:22px;height:22px}
+.li .mid{flex:1;min-width:0}
+.li .mid .n{font-size:14px;font-weight:600}
+.li .mid .s{font-size:12px;color:var(--txt2);margin-top:2px}
+.li .end{text-align:left;flex-shrink:0}
+.li .end .a{font-size:15px;font-weight:600}
+.li .end .c{font-size:11px;margin-top:2px}
+.chev{color:var(--txt3)}
+
+/* CHIPS */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.chip{padding:8px 16px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border);font-size:13px;color:var(--txt2);cursor:pointer;white-space:nowrap;transition:.2s}
+.chip.active{background:var(--gold);color:#0A0B0D;border-color:var(--gold);font-weight:600}
+
+/* PROGRESS */
+.prog{height:8px;background:var(--bg-elevated);border-radius:999px;overflow:hidden;margin-top:8px}
+.prog .fill{height:100%;border-radius:999px;transform-origin:right;animation:grow .8s var(--ease)}
+
+/* DONUT */
+.donut-wrap{display:flex;align-items:center;gap:20px}
+.donut{width:130px;height:130px;flex-shrink:0;position:relative}
+.donut svg{transform:rotate(-90deg)}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-center .dl{font-size:10px;color:var(--txt3)}
+.donut-center .dv{font-size:15px;font-weight:700}
+.legend{flex:1}
+.legend .lr{display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-size:13px}
+.legend .lr .ll{display:flex;align-items:center;gap:8px;color:var(--txt2)}
+.legend .lr .dot{width:9px;height:9px;border-radius:3px}
+.legend .lr .lv{font-weight:600}
+
+/* BAR CHART */
+.bars{display:flex;align-items:flex-end;justify-content:space-between;height:120px;gap:6px;padding:0 4px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar-col .bar{width:100%;max-width:22px;background:var(--bg-elevated);border-radius:6px 6px 0 0;position:relative;transition:.5s var(--ease)}
+.bar-col .bar.g{background:linear-gradient(180deg,var(--gold),rgba(212,175,55,.3))}
+.bar-col .lbl{font-size:10px;color:var(--txt3)}
+
+/* LINE CHART (svg) */
+.line-chart{width:100%;height:130px}
+
+/* SPARK ROW */
+.spark-row{display:flex;gap:10px;overflow-x:auto;padding:4px 0}
+.spark-card{min-width:110px;background:var(--bg-surface);border:1px solid var(--border);border-radius:16px;padding:14px;flex-shrink:0}
+.spark-card .st{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt2)}
+.spark-card .sv{font-size:16px;font-weight:700;margin:6px 0}
+.spark-card .sc{font-size:11px}
+.spark-card svg{width:100%;height:28px;margin-top:6px}
+
+/* BOTTOM NAV */
+.bnav{position:absolute;bottom:0;left:0;right:0;background:rgba(20,22,26,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;padding:10px 8px 14px;z-index:100}
+.bnav .nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--txt3);transition:.2s;padding:4px 0}
+.bnav .nb svg{width:23px;height:23px}
+.bnav .nb .nl{font-size:10px}
+.bnav .nb.active{color:var(--gold)}
+.bnav .nb:active{transform:scale(.9)}
+
+/* ONBOARDING */
+.onb{flex:1;display:flex;flex-direction:column;padding:40px 28px;justify-content:center}
+.onb .brand{text-align:center;margin-bottom:48px}
+.onb .brand .logo{font-size:36px;font-weight:800;letter-spacing:2px;display:inline-flex;align-items:center;gap:10px}
+.onb .brand .logo .dot{width:12px;height:12px;background:var(--gold);border-radius:50%;box-shadow:0 0 20px var(--gold)}
+.onb .brand .sub{color:var(--txt2);font-size:14px;margin-top:12px;line-height:1.6}
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:32px}
+.lang{background:var(--bg-surface);border:2px solid var(--border);border-radius:18px;padding:24px 16px;text-align:center;cursor:pointer;transition:.2s}
+.lang.sel{border-color:var(--gold);background:var(--gold-glow)}
+.lang .fl{font-size:32px;margin-bottom:10px}
+.lang .ln{font-size:15px;font-weight:600}
+.input{width:100%;padding:15px 16px;border-radius:14px;background:var(--bg-input);border:1px solid var(--border);color:var(--txt);font-family:inherit;font-size:16px;text-align:right;margin-top:6px}
+.input:focus{outline:none;border-color:var(--gold)}
+.field-label{font-size:13px;color:var(--txt2);margin-bottom:6px;display:block}
+.field{margin-bottom:18px}
+.field .hint{font-size:11px;color:var(--txt3);margin-top:6px;display:flex;align-items:center;gap:5px}
+.steps{display:flex;gap:6px;margin-bottom:28px}
+.steps .s{flex:1;height:4px;border-radius:999px;background:var(--bg-elevated)}
+.steps .s.on{background:var(--gold)}
+
+/* MODAL */
+.modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:200;display:none;align-items:flex-end}
+.modal-bg.open{display:flex;animation:fadeIn .25s}
+.modal{background:var(--bg-surface);border-radius:24px 24px 0 0;padding:24px;width:100%;border-top:1px solid var(--border);animation:slideUp .3s var(--ease);max-height:85%;overflow-y:auto}
+.modal .handle{width:40px;height:4px;background:var(--border);border-radius:999px;margin:0 auto 20px}
+.modal h3{font-size:18px;font-weight:700;margin-bottom:16px}
+
+/* BREAKDOWN BARS */
+.bd-item{margin-bottom:16px}
+.bd-item .bh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.bd-item .bh .bn{color:var(--txt2)}
+.bd-item .bh .bv{font-weight:600}
+
+/* TABS */
+.tabs{display:flex;gap:6px;background:var(--bg-surface);border:1px solid var(--border);border-radius:14px;padding:4px;margin-bottom:16px}
+.tabs .tb{flex:1;text-align:center;padding:10px;border-radius:10px;font-size:13px;color:var(--txt2);cursor:pointer;transition:.2s}
+.tabs .tb.active{background:var(--bg-elevated);color:var(--txt);font-weight:600}
+
+/* ALERT ROW */
+.alert{display:flex;gap:12px;padding:14px;background:var(--bg-surface);border:1px solid var(--border);border-radius:16px;margin-bottom:10px;align-items:flex-start}
+.alert .ai{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.alert .txt{flex:1}
+.alert .txt .at{font-size:13px;font-weight:600;margin-bottom:2px}
+.alert .txt .ad{font-size:12px;color:var(--txt2);line-height:1.5}
+.alert .time{font-size:11px;color:var(--txt3);flex-shrink:0}
+
+/* SETTINGS ROW */
+.set-group{background:var(--bg-surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-bottom:16px}
+.set-row{display:flex;align-items:center;gap:14px;padding:16px;border-bottom:1px solid var(--border-soft);cursor:pointer}
+.set-row:last-child{border:none}
+.set-row:active{background:var(--bg-elevated)}
+.set-row .si{width:34px;height:34px;border-radius:10px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.set-row .si svg{width:18px;height:18px}
+.set-row .sn{flex:1;font-size:14px}
+.toggle{width:44px;height:26px;border-radius:999px;background:var(--bg-elevated);position:relative;transition:.2s;cursor:pointer}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s}
+.toggle.on::after{right:21px}
+
+/* ADVISOR */
+.advisor-hero{background:linear-gradient(160deg,rgba(155,126,222,.12),rgba(212,175,55,.06));border:1px solid rgba(155,126,222,.25);border-radius:24px;padding:24px;text-align:center;margin-bottom:20px}
+.advisor-hero .orb{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;background:radial-gradient(circle at 35% 35%,var(--purple),#5a3d8f);box-shadow:0 0 30px rgba(155,126,222,.5);animation:pulse 3s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 30px rgba(155,126,222,.4)}50%{box-shadow:0 0 45px rgba(155,126,222,.7)}}
+.advisor-hero h3{font-size:18px;font-weight:700;margin-bottom:6px}
+.advisor-hero p{font-size:13px;color:var(--txt2);line-height:1.6}
+.suggest{background:var(--bg-surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;justify-content:between;gap:10px}
+.suggest:active{background:var(--bg-elevated)}
+.suggest .sq{flex:1;font-size:13px;line-height:1.5}
+.chat-msg{max-width:85%;padding:14px 16px;border-radius:18px;font-size:13px;line-height:1.7;margin-bottom:10px}
+.chat-msg.user{background:var(--gold);color:#0A0B0D;margin-right:auto;border-bottom-right-radius:6px}
+.chat-msg.nexus{background:var(--bg-surface);border:1px solid var(--border);border-bottom-left-radius:6px}
+.chat-msg.nexus b{color:var(--gold)}
+
+.empty{text-align:center;padding:40px 20px;color:var(--txt2)}
+.empty .ei{width:64px;height:64px;border-radius:20px;background:var(--bg-surface);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;color:var(--txt3)}
+
+.divider{height:1px;background:var(--border-soft);margin:16px 0}
+.pill{display:inline-block;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:600}
+.pill.p-red{background:rgba(255,69,58,.14);color:var(--red)}
+.pill.p-green{background:rgba(52,199,89,.14);color:var(--green)}
+.pill.p-blue{background:rgba(74,144,226,.14);color:var(--blue)}
+.pill.p-gold{background:var(--gold-glow);color:var(--gold)}
+.pill.p-orange{background:rgba(255,159,10,.14);color:var(--orange)}
+
+.stat-line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-soft);font-size:13px}
+.stat-line:last-child{border:none}
+.stat-line .sl{color:var(--txt2)}
+.stat-line .sv{font-weight:600}
+
+/* PRIVACY MODE */
+body.privacy-on .num.money{filter:blur(7px);user-select:none;transition:.2s}
+
+/* NOTIFICATIONS UNREAD/READ */
+.alert.unread{border-color:rgba(212,175,55,.35)}
+.alert.read{opacity:.55}
+.alert{cursor:pointer;transition:.2s}
+.alert:active{transform:scale(.985)}
+
+/* STEPPER (budget item editor) */
+.stepper{display:flex;align-items:center;gap:12px;justify-content:center;margin:18px 0}
+.stepper button{width:44px;height:44px;border-radius:12px;background:var(--bg-elevated);border:1px solid var(--border);color:var(--txt);font-size:20px;font-weight:700;cursor:pointer}
+.stepper button:active{transform:scale(.92)}
+.stepper .sv2{font-size:20px;font-weight:700;min-width:110px;text-align:center}
+
+/* DETAIL MODAL ROWS */
+.dm-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border-soft);font-size:13px}
+.dm-row:last-child{border:none}
+.dm-row .dl{color:var(--txt2)}
+.dm-row .dv{font-weight:600}
+.toast-ok{color:var(--green) !important}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ============ ONBOARDING ============ -->
+<div class="screen active" id="s-onboard">
+  <div class="onb" id="onb-lang">
+    <div class="brand">
+      <div class="logo"><span class="dot"></span>NEXUS</div>
+      <div class="sub">سیستم عامل مالی هوشمند شما<br>یک تصویر کامل از زندگی مالی‌تان</div>
+    </div>
+    <div class="lang-grid">
+      <div class="lang sel" onclick="selLang(this)"><div class="fl">🇮🇷</div><div class="ln">فارسی</div></div>
+      <div class="lang" onclick="selLang(this)"><div class="fl">🇬🇧</div><div class="ln">English</div></div>
+    </div>
+    <button class="btn btn-gold" onclick="showOnb('info')">ادامه</button>
+    <p style="text-align:center;color:var(--txt3);font-size:12px;margin-top:16px">امکان تغییر زبان در تنظیمات وجود دارد</p>
+  </div>
+
+  <div class="onb" id="onb-info" style="display:none">
+    <div class="steps"><div class="s on"></div><div class="s"></div><div class="s"></div><div class="s"></div></div>
+    <h2 style="font-size:22px;font-weight:700;margin-bottom:6px">اطلاعات پایه</h2>
+    <p style="color:var(--txt2);font-size:13px;margin-bottom:24px">در کمتر از ۲ دقیقه، نکسوس شما را می‌شناسد</p>
+    <div class="field"><label class="field-label">نام</label><input class="input" value="علی رضایی" placeholder="نام شما"></div>
+    <div class="field"><label class="field-label">درآمد ماهانه (تومان)</label><input class="input num" value="85,000,000">
+      <div class="hint">ℹ️ برای شخصی‌سازی تحلیل‌های مالی استفاده می‌شود</div></div>
+    <div class="field"><label class="field-label">هزینه ماهانه تقریبی (تومان)</label><input class="input num" value="62,000,000"></div>
+    <button class="btn btn-gold" onclick="showOnb('ready')">ادامه</button>
+  </div>
+
+  <div class="onb" id="onb-ready" style="display:none">
+    <div class="steps"><div class="s on"></div><div class="s on"></div><div class="s on"></div><div class="s on"></div></div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+      <div style="width:80px;height:80px;border-radius:26px;background:var(--gold-glow);display:flex;align-items:center;justify-content:center;margin-bottom:24px;font-size:36px">🎉</div>
+      <h2 style="font-size:24px;font-weight:700;margin-bottom:12px">آماده‌اید!</h2>
+      <div class="nexus-card" style="text-align:right;margin-bottom:20px">
+        <div class="tag"><span class="p"></span>تحلیل نکسوس</div>
+        <div class="msg">بر اساس اطلاعات فعلی، نرخ پس‌انداز شما حدود <b>۲۷٪</b> است — بالاتر از میانگین. اولین قدم را با هم برمی‌داریم.</div>
+      </div>
+    </div>
+    <button class="btn btn-gold" onclick="go('dashboard');setNav('dashboard')">ورود به نکسوس</button>
+  </div>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div class="screen" id="s-dashboard">
+  <div class="topbar">
+    <div class="logo"><span class="dot"></span>NEXUS</div>
+    <div class="topbar-actions">
+      <div class="icon-btn" onclick="go('notifications');setNav(null)"><span class="badge-dot"></span>
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 01-6 0v-1m6 0H9"/></svg>
+      </div>
+      <div class="avatar" onclick="go('settings');setNav(null)">ع</div>
+    </div>
+  </div>
+  <div class="scroll">
+    <!-- HERO -->
+    <div class="hero">
+      <div class="label">ارزش خالص دارایی‌ها</div>
+      <div class="big"><span class="num money" id="db-networth">—</span> <span class="unit">تومان</span></div>
+      <div class="chg" id="db-networth-chg">—</div>
+      <div class="hero-grid">
+        <div class="cell"><div class="k">درآمد ماه</div><div class="v"><span class="num money" id="db-income">—</span></div></div>
+        <div class="cell"><div class="k">هزینه ماه</div><div class="v"><span class="num money" id="db-expense">—</span></div></div>
+        <div class="cell"><div class="k">پس‌انداز</div><div class="v"><span class="num" id="db-savingsrate">—</span> <span style="color:var(--green)">●</span></div></div>
+      </div>
+    </div>
+
+    <!-- HEALTH + ALLOCATION -->
+    <div class="sec-title">وضعیت مالی</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="card tap" onclick="go('health');setNav('health')" style="padding:16px">
+        <div class="mini-ring" style="margin:0 auto">
+          <svg width="80" height="80"><circle cx="40" cy="40" r="34" fill="none" stroke="var(--bg-elevated)" stroke-width="7"/><circle cx="40" cy="40" r="34" fill="none" stroke="var(--green)" stroke-width="7" stroke-linecap="round" id="db-health-ring" stroke-dashoffset="47"/></svg>
+          <div class="mt" id="db-health-score">—</div>
+        </div>
+        <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--txt2)">سلامت مالی</div>
+        <div style="text-align:center"><span class="pill p-green" style="margin-top:6px" id="db-health-pill">—</span></div>
+      </div>
+      <div class="card tap" onclick="go('assets');setNav('assets')" style="padding:16px">
+        <div style="font-size:12px;color:var(--txt2);margin-bottom:12px">ترکیب دارایی</div>
+        <div class="legend" style="font-size:12px" id="db-alloc-legend">
+        </div>
+      </div>
+    </div>
+
+    <!-- CASH FLOW TREND -->
+    <div class="sec-title">جریان نقدی <span class="more" onclick="go('insights');setNav('insights')">تحلیل کامل</span></div>
+    <div class="card">
+      <div class="card-h"><div class="t">۶ ماه گذشته</div><div class="pill p-green">مثبت +23M</div></div>
+      <svg class="line-chart" viewBox="0 0 300 120" preserveAspectRatio="none">
+        <defs><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity=".3"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>
+        <path d="M0,80 L50,70 L100,75 L150,55 L200,45 L250,50 L300,30" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M0,80 L50,70 L100,75 L150,55 L200,45 L250,50 L300,30 L300,120 L0,120 Z" fill="url(#cf)"/>
+      </svg>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--txt3);margin-top:6px"><span>مهر</span><span>آبان</span><span>آذر</span><span>دی</span><span>بهمن</span><span>اسفند</span></div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="sec-title">اقدامات سریع</div>
+    <div class="qa-row">
+      <div class="qa" onclick="go('accounts');setNav('accounts')"><div class="qi"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M7 11h10M7 15h6M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg></div><div class="ql">انتقال</div></div>
+      <div class="qa" onclick="go('loans');setNav('loans')"><div class="qi"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="ql">وام</div></div>
+      <div class="qa" onclick="go('insurance');setNav('insurance')"><div class="qi"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="ql">بیمه</div></div>
+      <div class="qa" onclick="go('budget');setNav('budget')"><div class="qi"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 4 4 5-5"/></svg></div><div class="ql">بودجه</div></div>
+      <div class="qa" onclick="go('goals');setNav('goals')"><div class="qi"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div><div class="ql">اهداف</div></div>
+    </div>
+
+    <!-- TODAY: RISK / OPPORTUNITY / ACTION -->
+    <div class="sec-title">امروز</div>
+    <div class="alert">
+      <div class="ai" style="background:rgba(255,69,58,.14);color:var(--red)"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L14.7 3.9a2 2 0 00-3.4 0z"/></svg></div>
+      <div class="txt"><div class="at">ریسک امروز</div><div class="ad">بیمه بدنه خودرو تا ۱۰ روز دیگر منقضی می‌شود</div></div>
+      <span class="time">مهم</span>
+    </div>
+    <div class="alert">
+      <div class="ai" style="background:rgba(52,199,89,.14);color:var(--green)"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+      <div class="txt"><div class="at">فرصت امروز</div><div class="ad">نرخ سود صندوق درآمد ثابت به ۲۸٪ رسیده — بالاتر از سپرده شما</div></div>
+      <span class="time">فرصت</span>
+    </div>
+
+    <!-- NEXUS RECOMMENDED ACTION -->
+    <div class="sec-title">پیشنهاد نکسوس</div>
+    <div class="nexus-card" id="db-recommendation-card">
+      <div class="tag"><span class="p"></span>پیشنهاد نکسوس</div>
+      <div class="msg" id="db-recommendation-msg">در این ماه، هزینه <b>حمل‌ونقل</b> شما <b>۲۵٪</b> بیشتر از میانگین ۳ ماهه بوده است. بررسی الگوی مصرف می‌تواند تا <b>۴M</b> در ماه صرفه‌جویی ایجاد کند.</div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-gold btn-sm" style="flex:1" onclick="acceptRecommendation('transport-budget')">پذیرش پیشنهاد</button>
+        <button class="btn btn-sec btn-sm" style="flex:1" onclick="go('insights');setNav('insights')">مشاهده تحلیل</button>
+      </div>
+    </div>
+  </div>
+  <!-- NAV -->
+  <div class="bnav" id="nav-main"></div>
+</div>
+
+<!-- ============ ACCOUNTS ============ -->
+<div class="screen" id="s-accounts">
+  <div class="page-back"><div class="back" onclick="go('dashboard');setNav('dashboard')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>حساب‌ها</h2></div>
+  <div class="scroll">
+    <div class="hero" style="padding:20px">
+      <div class="label">موجودی کل حساب‌های بانکی</div>
+      <div class="big"><span class="num money" id="acc-total">—</span> <span class="unit">تومان</span></div>
+      <div class="chg">↑ <span class="num">2.1%</span> نسبت به هفته قبل</div>
+    </div>
+    <div class="chips">
+      <div class="chip active">همه</div><div class="chip">حساب فعال</div><div class="chip">سپرده‌ها</div><div class="chip">صندوق‌ها</div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="li" onclick="openAccountDetail('acc-mellat')">
+        <div class="ic" style="background:rgba(74,144,226,.14)"><svg fill="none" stroke="var(--blue)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg></div>
+        <div class="mid"><div class="n">بانک ملت</div><div class="s">حساب جاری · ●●۴۵۶۷</div></div>
+        <div class="end"><div class="a"><span class="num money">95,200,000</span></div><div class="c up">↑ فعال</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-sec btn-sm" style="flex:1" onclick="toast('انتقال وجه (نسخه نمایشی)')">انتقال</button>
+        <button class="btn btn-sec btn-sm" style="flex:1" onclick="openAccountDetail('acc-mellat')">جزئیات</button>
+        <button class="btn btn-sec btn-sm" style="flex:1" onclick="openAccountDetail('acc-mellat','history')">تاریخچه</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="li" onclick="openAccountDetail('acc-melli')">
+        <div class="ic" style="background:rgba(52,199,89,.14)"><svg fill="none" stroke="var(--green)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11"/></svg></div>
+        <div class="mid"><div class="n">بانک ملی</div><div class="s">حساب پس‌انداز · ●●۱۲۳۴</div></div>
+        <div class="end"><div class="a"><span class="num money">89,800,000</span></div><div class="c up">↑ فعال</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-sec btn-sm" style="flex:1" onclick="toast('انتقال وجه (نسخه نمایشی)')">انتقال</button>
+        <button class="btn btn-sec btn-sm" style="flex:1" onclick="openAccountDetail('acc-melli')">جزئیات</button>
+        <button class="btn btn-sec btn-sm" style="flex:1" onclick="openAccountDetail('acc-melli','history')">تاریخچه</button>
+      </div>
+    </div>
+    <div class="sec-title">سپرده‌ها و صندوق‌ها</div>
+    <div class="card">
+      <div class="li" onclick="openAccountDetail('dep-fund')"><div class="ic" style="background:var(--gold-glow)"><svg fill="none" stroke="var(--gold)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2v20M6 8h12M6 16h12"/></svg></div>
+        <div class="mid"><div class="n">صندوق درآمد ثابت نوین</div><div class="s">بازده سالانه ۲۸٪</div></div>
+        <div class="end"><div class="a"><span class="num money">120,000,000</span></div></div></div>
+      <div class="li" onclick="openAccountDetail('dep-term')"><div class="ic" style="background:var(--gold-glow)"><svg fill="none" stroke="var(--gold)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2v20M6 8h12"/></svg></div>
+        <div class="mid"><div class="n">سپرده بلندمدت ملت</div><div class="s">سررسید: ۱۴۰۴/۰۶</div></div>
+        <div class="end"><div class="a"><span class="num money">80,000,000</span></div></div></div>
+    </div>
+    <div class="card tap" style="margin-top:12px;border-style:dashed;text-align:center;color:var(--txt2)" onclick="toast('افزودن حساب جدید (نسخه نمایشی)')">+ افزودن حساب جدید</div>
+  </div>
+</div>
+
+<!-- ============ ASSETS ============ -->
+<div class="screen" id="s-assets">
+  <div class="page-back"><div class="back" onclick="go('dashboard');setNav('dashboard')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>دارایی‌ها</h2></div>
+  <div class="scroll">
+    <div class="hero">
+      <div class="label">ارزش خالص کل</div>
+      <div class="big"><span class="num money" id="ast-networth">—</span></div>
+      <div class="chg">↑ <span class="num">3.2%</span></div>
+      <div class="donut-wrap" style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border)">
+        <div class="donut">
+          <svg width="130" height="130">
+            <circle cx="65" cy="65" r="52" fill="none" stroke="var(--gold)" stroke-width="16" stroke-dasharray="326" stroke-dashoffset="0"/>
+            <circle cx="65" cy="65" r="52" fill="none" stroke="var(--blue)" stroke-width="16" stroke-dasharray="326" stroke-dashoffset="-202"/>
+            <circle cx="65" cy="65" r="52" fill="none" stroke="var(--purple)" stroke-width="16" stroke-dasharray="326" stroke-dashoffset="-267"/>
+            <circle cx="65" cy="65" r="52" fill="none" stroke="var(--green)" stroke-width="16" stroke-dasharray="326" stroke-dashoffset="-300"/>
+          </svg>
+          <div class="donut-center"><div class="dl">نقدشوندگی</div><div class="dv" id="ast-liquidity">۲۰٪</div></div>
+        </div>
+        <div class="legend" id="ast-alloc-legend">
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title">قیمت‌های زنده</div>
+    <div class="spark-row">
+      <div class="spark-card"><div class="st">₿ بیت‌کوین</div><div class="sv"><span class="num">$97,240</span></div><div class="sc up">↑ 2.1%</div><svg viewBox="0 0 100 28"><polyline points="0,20 20,18 40,22 60,12 80,15 100,6" fill="none" stroke="var(--green)" stroke-width="2"/></svg></div>
+      <div class="spark-card"><div class="st">🥇 طلا (گرم)</div><div class="sv"><span class="num">4,120K</span></div><div class="sc up">↑ 1.5%</div><svg viewBox="0 0 100 28"><polyline points="0,22 20,18 40,20 60,14 80,10 100,8" fill="none" stroke="var(--green)" stroke-width="2"/></svg></div>
+      <div class="spark-card"><div class="st">💵 دلار</div><div class="sv"><span class="num">89,500</span></div><div class="sc dn">↓ 0.3%</div><svg viewBox="0 0 100 28"><polyline points="0,10 20,12 40,8 60,14 80,16 100,18" fill="none" stroke="var(--red)" stroke-width="2"/></svg></div>
+      <div class="spark-card"><div class="st">₮ تتر</div><div class="sv"><span class="num">89,600</span></div><div class="sc up">↑ 0.2%</div><svg viewBox="0 0 100 28"><polyline points="0,14 20,15 40,13 60,14 80,12 100,11" fill="none" stroke="var(--green)" stroke-width="2"/></svg></div>
+    </div>
+
+    <div class="sec-title">فهرست دارایی‌ها</div>
+    <div class="card">
+      <div class="li" onclick="openAssetDetail('ast-apartment')"><div class="ic" style="background:var(--gold-glow)"><svg fill="none" stroke="var(--gold)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></div><div class="mid"><div class="n">آپارتمان</div><div class="s">۱۲۰ متر · تهران</div></div><div class="end"><div class="a"><span class="num money">772M</span></div></div></div>
+      <div class="li" onclick="openAssetDetail('ast-car')"><div class="ic" style="background:rgba(74,144,226,.14)"><svg fill="none" stroke="var(--blue)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 17h14M6 17l-1-5 2-4h10l2 4-1 5M7 12h10"/></svg></div><div class="mid"><div class="n">خودرو</div><div class="s">ارزش‌گذاری دستی</div></div><div class="end"><div class="a"><span class="num money">350M</span></div></div></div>
+      <div class="li" onclick="openAssetDetail('ast-gold')"><div class="ic" style="background:var(--gold-glow)"><svg fill="none" stroke="var(--gold)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-6 5 2 8-6-4-6 4 2-8-6-5h7z"/></svg></div><div class="mid"><div class="n">طلا</div><div class="s">۵۰ گرم آب‌شده</div></div><div class="end"><div class="a"><span class="num money">124M</span></div><div class="c up">↑ زنده</div></div></div>
+    </div>
+
+    <div class="nexus-card" style="margin-top:16px">
+      <div class="tag"><span class="p"></span>هشدار نکسوس</div>
+      <div class="msg">ثروت شما <b>۶۲٪</b> در املاک متمرکز است. نقدشوندگی سبد شما پایین است. آیا این ترکیب با هدف بلندمدت شما سازگار است؟</div>
+    </div>
+    <div class="card tap" style="margin-top:12px;border-style:dashed;text-align:center;color:var(--txt2)" onclick="toast('افزودن دارایی جدید')">+ افزودن دارایی</div>
+  </div>
+</div>
+
+<!-- ============ LOANS ============ -->
+<div class="screen" id="s-loans">
+  <div class="page-back"><div class="back" onclick="go('services');setNav('services')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>وام‌ها</h2></div>
+  <div class="scroll">
+    <div class="tabs">
+      <div class="tb active" onclick="lTab(this,'l-active')">وام‌های فعال</div>
+      <div class="tb" onclick="lTab(this,'l-offers')">پیشنهادها</div>
+    </div>
+    <div id="l-active">
+      <div class="card">
+        <div class="card-h"><div class="t">وام مسکن</div><span class="pill p-blue">در جریان</span></div>
+        <div style="font-size:24px;font-weight:700;margin-bottom:4px"><span class="num money">340,000,000</span> <span style="font-size:13px;color:var(--txt2)">باقی‌مانده</span></div>
+        <div class="prog"><div class="fill" style="width:32%;background:var(--gold)"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--txt2);margin-top:8px"><span>۳۲٪ پرداخت شده</span><span>۴۱ قسط باقی</span></div>
+        <div class="divider"></div>
+        <div class="stat-line"><span class="sl">قسط ماهانه</span><span class="sv num money">8,200,000</span></div>
+        <div class="stat-line"><span class="sl">قسط بعدی</span><span class="sv">۱۴۰۳/۰۹/۱۵</span></div>
+        <div class="stat-line"><span class="sl">نرخ سود</span><span class="sv num">18%</span></div>
+        <button class="btn btn-gold btn-sm" style="width:100%;margin-top:12px" onclick="openLoanDetail('loan-mortgage')">مشاهده برنامه اقساط</button>
+      </div>
+      <div class="sec-title">پیشرفت بازپرداخت</div>
+      <div class="card">
+        <div class="bars">
+          <div class="bar-col"><div class="bar g" style="height:35%"></div><div class="lbl">۱۴۰۱</div></div>
+          <div class="bar-col"><div class="bar g" style="height:55%"></div><div class="lbl">۱۴۰۲</div></div>
+          <div class="bar-col"><div class="bar g" style="height:78%"></div><div class="lbl">۱۴۰۳</div></div>
+          <div class="bar-col"><div class="bar" style="height:90%"></div><div class="lbl">۱۴۰۴</div></div>
+          <div class="bar-col"><div class="bar" style="height:100%"></div><div class="lbl">پایان</div></div>
+        </div>
+      </div>
+    </div>
+    <div id="l-offers" style="display:none">
+      <div class="nexus-card" style="margin-bottom:14px">
+        <div class="tag"><span class="p"></span>پیشنهاد نکسوس</div>
+        <div class="msg">بر اساس <b>DTI ۳۲٪</b> و سابقه بازپرداخت شما، ۳ وام مناسب پیدا شد.</div>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-h"><div class="t">وام ازدواج</div><span class="pill p-gold">نکسوس ۹۲</span></div>
+        <div class="stat-line"><span class="sl">مبلغ</span><span class="sv num">500M</span></div>
+        <div class="stat-line"><span class="sl">نرخ سود</span><span class="sv num">4%</span></div>
+        <div class="stat-line"><span class="sl">مدت</span><span class="sv">۶۰ ماه</span></div>
+        <div style="font-size:12px;color:var(--green);margin-top:8px">✓ متناسب با توان مالی شما</div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-gold btn-sm" style="flex:1" onclick="calcInstallment(500000000,0.04,60,'وام ازدواج')">محاسبه اقساط</button>
+          <button class="btn btn-sec btn-sm" style="flex:1" onclick="toast('مقایسه وام‌ها (نسخه نمایشی)')">مقایسه</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="t">وام خرید کالا</div><span class="pill p-gold">نکسوس ۸۵</span></div>
+        <div class="stat-line"><span class="sl">مبلغ</span><span class="sv num">200M</span></div>
+        <div class="stat-line"><span class="sl">نرخ سود</span><span class="sv num">23%</span></div>
+        <div class="stat-line"><span class="sl">مدت</span><span class="sv">۳۶ ماه</span></div>
+        <button class="btn btn-sec btn-sm" style="width:100%;margin-top:12px" onclick="calcInstallment(200000000,0.23,36,'وام خرید کالا')">محاسبه اقساط</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ INSURANCE ============ -->
+<div class="screen" id="s-insurance">
+  <div class="page-back"><div class="back" onclick="go('services');setNav('services')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>بیمه</h2></div>
+  <div class="scroll">
+    <div class="card">
+      <div class="card-h"><div class="t">پوشش بیمه‌ای</div><span class="pill p-orange">۶۵٪ پوشش</span></div>
+      <div class="ring-wrap">
+        <div class="mini-ring" style="width:90px;height:90px">
+          <svg width="90" height="90"><circle cx="45" cy="45" r="38" fill="none" stroke="var(--bg-elevated)" stroke-width="8"/><circle cx="45" cy="45" r="38" fill="none" stroke="var(--orange)" stroke-width="8" stroke-linecap="round" stroke-dasharray="239" stroke-dashoffset="84"/></svg>
+          <div class="mt" style="font-size:20px">65%</div>
+        </div>
+        <div class="ring-info"><div class="rs">۳ بیمه فعال دارید.<br>۲ دارایی مهم بیمه نشده‌اند.</div></div>
+      </div>
+    </div>
+    <div class="sec-title">بیمه‌های فعال</div>
+    <div class="card">
+      <div class="li" onclick="openInsuranceDetail('ins-thirdparty')"><div class="ic" style="background:rgba(52,199,89,.14)"><svg fill="none" stroke="var(--green)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="mid"><div class="n">شخص ثالث خودرو</div><div class="s">تا ۱۴۰۴/۰۲</div></div><span class="pill p-green">فعال</span></div>
+      <div class="li" onclick="openInsuranceDetail('ins-carbody')"><div class="ic" style="background:rgba(255,159,10,.14)"><svg fill="none" stroke="var(--orange)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="mid"><div class="n">بدنه خودرو</div><div class="s">۱۰ روز تا انقضا</div></div><span class="pill p-orange">اخطار</span></div>
+      <div class="li" onclick="openInsuranceDetail('ins-health')"><div class="ic" style="background:rgba(52,199,89,.14)"><svg fill="none" stroke="var(--green)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="mid"><div class="n">درمان تکمیلی</div><div class="s">خانوادگی · تا ۱۴۰۴/۰۶</div></div><span class="pill p-green">فعال</span></div>
+    </div>
+    <div class="sec-title">دارایی‌های بیمه‌نشده</div>
+    <div class="alert" onclick="openAssetDetail('ast-apartment')"><div class="ai" style="background:rgba(255,69,58,.14);color:var(--red)"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L14.7 3.9a2 2 0 00-3.4 0z"/></svg></div><div class="txt"><div class="at">آپارتمان — بیمه آتش‌سوزی ندارد</div><div class="ad">دارایی ۷۷۲M بدون پوشش</div></div></div>
+    <div class="nexus-card" style="margin-top:8px">
+      <div class="tag"><span class="p"></span>پیشنهاد نکسوس</div>
+      <div class="msg">برای بیمه آتش‌سوزی منزل، <b>۳ گزینه مناسب</b> پیدا شد. رتبه‌بندی بر اساس سرعت پرداخت خسارت و رضایت مشتریان.</div>
+      <button class="btn btn-gold btn-sm" style="width:100%;margin-top:12px" onclick="acceptRecommendation('fire-insurance')">مقایسه هوشمند بیمه</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BUDGET ============ -->
+<div class="screen" id="s-budget">
+  <div class="page-back"><div class="back" onclick="go('dashboard');setNav('dashboard')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>بودجه</h2></div>
+  <div class="scroll">
+    <div class="hero" style="padding:20px">
+      <div class="label">بودجه ماه جاری</div>
+      <div class="big"><span class="num money" id="bud-spent">—</span> <span class="unit" id="bud-limit">/ 70M</span></div>
+      <div class="prog" style="margin-top:12px"><div class="fill" id="bud-fill" style="width:88%;background:linear-gradient(90deg,var(--gold),var(--orange))"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--txt2);margin-top:8px"><span id="bud-pct">۸۸٪ مصرف شده</span><span>۸ روز تا پایان ماه</span></div>
+    </div>
+
+    <div class="sec-title">هزینه‌ها بر اساس دسته</div>
+    <div class="card" id="bud-categories">
+    </div>
+
+    <div class="nexus-card" style="margin-top:16px" id="bud-forecast-card">
+      <div class="tag"><span class="p"></span>پیش‌بینی نکسوس</div>
+      <div class="msg" id="bud-forecast-msg">دسته <b>حمل‌ونقل</b> از بودجه عبور کرده است. اگر با این روند ادامه دهید، تا پایان ماه بودجه حمل‌ونقل را <b>۱۸٪</b> رد خواهید کرد.</div>
+    </div>
+
+    <div class="sec-title">روند ۶ ماهه</div>
+    <div class="card">
+      <div class="bars">
+        <div class="bar-col"><div class="bar g" style="height:70%"></div><div class="lbl">مهر</div></div>
+        <div class="bar-col"><div class="bar g" style="height:60%"></div><div class="lbl">آبان</div></div>
+        <div class="bar-col"><div class="bar g" style="height:75%"></div><div class="lbl">آذر</div></div>
+        <div class="bar-col"><div class="bar g" style="height:65%"></div><div class="lbl">دی</div></div>
+        <div class="bar-col"><div class="bar g" style="height:80%"></div><div class="lbl">بهمن</div></div>
+        <div class="bar-col"><div class="bar g" style="height:88%"></div><div class="lbl">اسفند</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GOALS ============ -->
+<div class="screen" id="s-goals">
+  <div class="page-back"><div class="back" onclick="go('dashboard');setNav('dashboard')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>اهداف مالی</h2></div>
+  <div class="scroll">
+    <div class="card tap" style="margin-bottom:12px" onclick="openGoalDetail('goal-house')">
+      <div class="card-h"><div class="t">🏠 خرید خانه</div><span class="pill p-blue">۴۵٪</span></div>
+      <div style="font-size:20px;font-weight:700"><span class="num money">450M</span> <span style="font-size:13px;color:var(--txt2)">/ 1B</span></div>
+      <div class="prog"><div class="fill" style="width:45%;background:var(--blue)"></div></div>
+      <div class="stat-line" style="margin-top:8px"><span class="sl">زمان تقریبی رسیدن</span><span class="sv">~۳ سال</span></div>
+    </div>
+    <div class="card tap" style="margin-bottom:12px" onclick="openGoalDetail('goal-emergency')">
+      <div class="card-h"><div class="t">🛡 صندوق اضطراری</div><span class="pill p-green">۸۰٪</span></div>
+      <div style="font-size:20px;font-weight:700"><span class="num money">200M</span> <span style="font-size:13px;color:var(--txt2)">/ 250M</span></div>
+      <div class="prog"><div class="fill" style="width:80%;background:var(--green)"></div></div>
+      <div class="stat-line" style="margin-top:8px"><span class="sl">پوشش فعلی</span><span class="sv">۴ ماه هزینه</span></div>
+    </div>
+    <div class="card tap" style="margin-bottom:12px" onclick="openGoalDetail('goal-trip')">
+      <div class="card-h"><div class="t">✈️ سفر</div><span class="pill p-gold">۶۰٪</span></div>
+      <div style="font-size:20px;font-weight:700"><span class="num money">60M</span> <span style="font-size:13px;color:var(--txt2)">/ 100M</span></div>
+      <div class="prog"><div class="fill" style="width:60%;background:var(--gold)"></div></div>
+    </div>
+    <div class="nexus-card">
+      <div class="tag"><span class="p"></span>تحلیل نکسوس</div>
+      <div class="msg">با افزایش نرخ پس‌انداز به <b>۳۰٪</b>، می‌توانید به هدف خرید خانه <b>۸ ماه زودتر</b> برسید.</div>
+    </div>
+    <div class="card tap" style="margin-top:12px;border-style:dashed;text-align:center;color:var(--txt2)" onclick="toast('تعریف هدف جدید')">+ تعریف هدف جدید</div>
+  </div>
+</div>
+
+<!-- ============ FINANCIAL HEALTH ============ -->
+<div class="screen" id="s-health">
+  <div class="page-back"><div class="back" onclick="go('dashboard');setNav('dashboard')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>سلامت مالی</h2></div>
+  <div class="scroll">
+    <div class="hero" style="text-align:center">
+      <div class="ring" style="margin:8px auto 0">
+        <svg width="110" height="110"><circle cx="55" cy="55" r="48" fill="none" stroke="var(--bg-elevated)" stroke-width="9"/><circle cx="55" cy="55" r="48" fill="none" stroke="var(--green)" stroke-width="9" stroke-linecap="round" id="hl-ring" stroke-dashoffset="66" style="animation:ringFill 1s var(--ease)"/></svg>
+        <div class="ring-txt"><div class="s" id="hl-score">78</div><div class="of">از ۱۰۰</div></div>
+      </div>
+      <div style="margin-top:14px"><span class="pill p-green" style="font-size:13px;padding:5px 14px" id="hl-pill">وضعیت خوب</span></div>
+      <p style="font-size:13px;color:var(--txt2);margin-top:12px;line-height:1.7">↑ ۴ واحد نسبت به ماه گذشته — چون نرخ پس‌انداز شما بیشتر شده است</p>
+    </div>
+
+    <div class="sec-title">تفکیک امتیاز</div>
+    <div class="card" id="hl-breakdown">
+    </div>
+
+    <div class="sec-title">شاخص‌های کلیدی</div>
+    <div class="kpi-grid" id="hl-kpis">
+    </div>
+  </div>
+</div>
+
+<!-- ============ INSIGHTS / DECISIONS ============ -->
+<div class="screen" id="s-insights">
+  <div class="topbar">
+    <div class="logo"><span class="dot"></span>تحلیل نکسوس</div>
+    <div class="topbar-actions"><div class="avatar" onclick="go('settings');setNav(null)">ع</div></div>
+  </div>
+  <div class="subhead"><p>اعداد را به بینش تبدیل کن</p></div>
+  <div class="scroll">
+    <div class="hero" style="text-align:center;padding:22px">
+      <div class="ring" style="margin:0 auto">
+        <svg width="110" height="110"><circle cx="55" cy="55" r="48" fill="none" stroke="var(--bg-elevated)" stroke-width="9"/><circle cx="55" cy="55" r="48" fill="none" stroke="var(--green)" stroke-width="9" stroke-linecap="round" id="ins-ring" stroke-dashoffset="66"/></svg>
+        <div class="ring-txt"><div class="s" id="ins-score">78</div><div class="of">سلامت مالی</div></div>
+      </div>
+      <div style="margin-top:12px;font-size:13px;color:var(--txt2)">شاخص آرامش مالی شما در وضعیت پایدار است</div>
+    </div>
+
+    <div class="kpi-grid" style="margin-top:16px" id="ins-kpis">
+    </div>
+
+    <div class="sec-title">توصیه‌های نکسوس</div>
+    <!-- INSIGHT: reason + impact + action -->
+    <div class="card" style="margin-bottom:12px">
+      <div class="tag" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--purple);background:rgba(155,126,222,.14);padding:4px 10px;border-radius:999px;margin-bottom:12px"><span style="width:6px;height:6px;background:var(--purple);border-radius:50%"></span>تحلیل نکسوس</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px">هزینه حمل‌ونقل روند صعودی دارد</div>
+      <div style="font-size:12px;color:var(--txt2);line-height:1.7">
+        <div style="margin-bottom:8px"><b style="color:var(--txt)">دلیل:</b> هزینه این دسته در ۳ ماه اخیر ۲۵٪ افزایش یافته.</div>
+        <div style="margin-bottom:8px"><b style="color:var(--txt)">اثر:</b> تا ۴M در ماه از بودجه شما را مصرف می‌کند.</div>
+        <div><b style="color:var(--txt)">اقدام پیشنهادی:</b> بررسی الگوی مصرف و تنظیم بودجه.</div>
+      </div>
+      <button class="btn btn-sec btn-sm" style="width:100%;margin-top:14px" onclick="go('budget');setNav('budget')">بررسی بیشتر</button>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <div class="tag" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--gold);background:var(--gold-glow);padding:4px 10px;border-radius:999px;margin-bottom:12px"><span style="width:6px;height:6px;background:var(--gold);border-radius:50%"></span>پیشنهاد نکسوس</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px">تمرکز بالای ثروت در املاک</div>
+      <div style="font-size:12px;color:var(--txt2);line-height:1.7">
+        <div style="margin-bottom:8px"><b style="color:var(--txt)">دلیل:</b> ۶۲٪ ثروت شما در املاک است.</div>
+        <div style="margin-bottom:8px"><b style="color:var(--txt)">اثر:</b> نقدشوندگی سبد شما پایین است.</div>
+        <div><b style="color:var(--txt)">اقدام پیشنهادی:</b> بررسی تعادل سبد دارایی.</div>
+      </div>
+      <button class="btn btn-sec btn-sm" style="width:100%;margin-top:14px" onclick="go('assets');setNav('assets')">بررسی بیشتر</button>
+    </div>
+
+    <div class="card">
+      <div class="tag" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--orange);background:rgba(255,159,10,.14);padding:4px 10px;border-radius:999px;margin-bottom:12px"><span style="width:6px;height:6px;background:var(--orange);border-radius:50%"></span>هشدار نکسوس</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px">پوشش بیمه‌ای ناقص</div>
+      <div style="font-size:12px;color:var(--txt2);line-height:1.7">
+        <div style="margin-bottom:8px"><b style="color:var(--txt)">دلیل:</b> آپارتمان شما بیمه آتش‌سوزی ندارد.</div>
+        <div style="margin-bottom:8px"><b style="color:var(--txt)">اثر:</b> دارایی ۷۷۲M بدون پوشش ریسک است.</div>
+        <div><b style="color:var(--txt)">اقدام پیشنهادی:</b> مقایسه گزینه‌های بیمه آتش‌سوزی.</div>
+      </div>
+      <button class="btn btn-sec btn-sm" style="width:100%;margin-top:14px" onclick="go('insurance');setNav('insurance')">بررسی بیشتر</button>
+    </div>
+
+    <div class="sec-title">مسیر رسیدن به اهداف</div>
+    <div class="card tap" onclick="go('goals');setNav('goals')">
+      <div class="bd-item" style="margin-bottom:0"><div class="bh"><span class="bn">🏠 خرید خانه</span><span class="bv">۴۵٪ · ~۳ سال</span></div><div class="prog"><div class="fill" style="width:45%;background:var(--blue)"></div></div></div>
+    </div>
+  </div>
+  <div class="bnav" id="nav-insights"></div>
+</div>
+
+<!-- ============ NEXUS ADVISOR ============ -->
+<div class="screen" id="s-advisor">
+  <div class="page-back"><div class="back" onclick="go('dashboard');setNav('dashboard')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>مشاور نکسوس</h2></div>
+  <div class="scroll" id="advisor-scroll">
+    <div class="advisor-hero">
+      <div class="orb"></div>
+      <h3>مشاور نکسوس</h3>
+      <p>سوال مالی خود را بپرسید. تحلیل بر پایه داده‌های شما، شفاف و قابل اعتماد.</p>
+    </div>
+    <div id="chat-area">
+      <div class="chat-msg nexus">سلام علی 👋 من تحلیل مالی شما را بررسی کرده‌ام. چه چیزی می‌خواهید بدانید؟</div>
+    </div>
+    <div class="sec-title">سوال‌های پیشنهادی</div>
+    <div class="suggest" onclick="ask('چقدر می‌توانم برای وام درخواست دهم؟')"><span class="sq">چقدر می‌توانم برای وام درخواست دهم؟</span></div>
+    <div class="suggest" onclick="ask('آیا سبد دارایی من متعادل است؟')"><span class="sq">آیا سبد دارایی من متعادل است؟</span></div>
+    <div class="suggest" onclick="ask('چطور نرخ پس‌انداز خود را افزایش دهم؟')"><span class="sq">چطور نرخ پس‌انداز خود را افزایش دهم؟</span></div>
+    <div class="suggest" onclick="ask('وضعیت بیمه‌ای من چگونه است؟')"><span class="sq">وضعیت بیمه‌ای من چگونه است؟</span></div>
+  </div>
+</div>
+
+<!-- ============ NOTIFICATIONS ============ -->
+<div class="screen" id="s-notifications">
+  <div class="page-back"><div class="back" onclick="go('dashboard');setNav('dashboard')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>اعلان‌ها</h2></div>
+  <div class="scroll" id="notif-list">
+  </div>
+</div>
+
+<!-- ============ SETTINGS / PROFILE ============ -->
+<div class="screen" id="s-settings">
+  <div class="page-back"><div class="back" onclick="go('dashboard');setNav('dashboard')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>پروفایل</h2></div>
+  <div class="scroll">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="avatar" style="width:56px;height:56px;font-size:22px;border-radius:16px">ع</div>
+        <div style="flex:1"><div style="font-size:17px;font-weight:700">علی رضایی</div><div style="font-size:12px;color:var(--txt2);margin-top:2px"><span class="num">0912***4567</span> · <span class="pill p-gold">Free</span></div></div>
+      </div>
+      <div class="alert" style="margin-top:14px;margin-bottom:0"><div class="ai" style="background:rgba(255,159,10,.14);color:var(--orange)"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/></svg></div><div class="txt"><div class="at">احراز هویت تکمیل نشده</div></div><svg class="chev" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+    </div>
+
+    <div style="margin-top:16px;font-size:13px;color:var(--txt2);margin-bottom:8px">پروفایل شما ۷۵٪ تکمیل شده</div>
+    <div class="prog"><div class="fill" style="width:75%;background:var(--gold)"></div></div>
+
+    <div class="set-group" style="margin-top:20px">
+      <div class="set-row" onclick="go('budget');setNav('budget')"><div class="si"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="sn">اطلاعات مالی</div><svg class="chev" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+      <div class="set-row" onclick="go('goals');setNav('goals')"><div class="si"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div><div class="sn">اهداف مالی</div><svg class="chev" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-row"><div class="si"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div><div class="sn">تنظیمات عمومی</div><svg class="chev" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+      <div class="set-row"><div class="si"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="sn">حریم خصوصی (Privacy Mode)</div><div class="toggle" id="privacy-toggle" onclick="event.stopPropagation();togglePrivacyMode()"></div></div>
+      <div class="set-row"><div class="si"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M7 11V7a5 5 0 0110 0v4M5 11h14v10H5z"/></svg></div><div class="sn">ورود بیومتریک</div><div class="toggle on" onclick="event.stopPropagation();this.classList.toggle('on')"></div></div>
+      <div class="set-row" onclick="go('notifications');setNav(null)"><div class="si"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 01-6 0v-1"/></svg></div><div class="sn">اعلان‌ها</div><svg class="chev" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-row" onclick="toast('ارتقا به نسخه Pro')"><div class="si" style="color:var(--gold)"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-6 5 2 8-6-4-6 4 2-8-6-5h7z"/></svg></div><div class="sn">اشتراک Pro</div><svg class="chev" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+      <div class="set-row" onclick="go('advisor');setNav(null)"><div class="si"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><div class="sn">پشتیبانی</div><svg class="chev" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+      <div class="set-row" onclick="toast('درباره نکسوس')"><div class="si"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 16v-4m0-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/></svg></div><div class="sn">درباره نکسوس</div><svg class="chev" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+    </div>
+
+    <button class="btn btn-sec" style="color:var(--red);margin-top:8px" onclick="go('onboard');document.getElementById('onb-lang').style.display='flex';document.getElementById('onb-info').style.display='none';document.getElementById('onb-ready').style.display='none'">خروج از حساب</button>
+  </div>
+</div>
+
+<!-- SERVICES (hub for loans/insurance) -->
+<div class="screen" id="s-services">
+  <div class="topbar">
+    <div class="logo"><span class="dot"></span>NEXUS</div>
+    <div class="topbar-actions"><div class="avatar" onclick="go('settings');setNav(null)">ع</div></div>
+  </div>
+  <div class="subhead"><h1>خدمات</h1><p>بهترین خدمات مالی، بر اساس نیاز شما</p></div>
+  <div class="scroll">
+    <div class="li card tap" style="margin-bottom:12px" onclick="go('loans');setNav('services')"><div class="ic" style="background:var(--gold-glow)"><svg fill="none" stroke="var(--gold)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="mid"><div class="n">وام</div><div class="s">۱ وام فعال · ۳ پیشنهاد جدید</div></div><svg class="chev" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+    <div class="li card tap" style="margin-bottom:12px" onclick="go('insurance');setNav('services')"><div class="ic" style="background:rgba(52,199,89,.14)"><svg fill="none" stroke="var(--green)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="mid"><div class="n">بیمه</div><div class="s">۳ بیمه فعال · ۱ اخطار</div></div><svg class="chev" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+    <div class="li card tap" style="margin-bottom:12px" onclick="toast('صندوق‌های سرمایه‌گذاری')"><div class="ic" style="background:rgba(74,144,226,.14)"><svg fill="none" stroke="var(--blue)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 4 4 5-5"/></svg></div><div class="mid"><div class="n">سرمایه‌گذاری</div><div class="s">کشف فرصت‌ها</div></div><svg class="chev" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+    <div class="li card tap" onclick="go('advisor');setNav('services')"><div class="ic" style="background:rgba(155,126,222,.14)"><svg fill="none" stroke="var(--purple)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><div class="mid"><div class="n">مشاور نکسوس</div><div class="s">تحلیل شخصی مالی</div></div><svg class="chev" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+  </div>
+  <div class="bnav" id="nav-services"></div>
+</div>
+
+<!-- DETAIL MODAL (generic: account/asset/loan/insurance/goal) -->
+<div class="modal-bg" id="modal-detail" onclick="if(event.target===this)closeModal('modal-detail')">
+  <div class="modal">
+    <div class="handle"></div>
+    <h3 id="dm-title">جزئیات</h3>
+    <div id="dm-body"></div>
+    <button class="btn btn-sec" style="margin-top:16px" onclick="closeModal('modal-detail')">بستن</button>
+  </div>
+</div>
+
+<!-- BUDGET CATEGORY EDITOR MODAL -->
+<div class="modal-bg" id="modal-budget" onclick="if(event.target===this)closeModal('modal-budget')">
+  <div class="modal">
+    <div class="handle"></div>
+    <h3 id="bm-title">ویرایش دسته بودجه</h3>
+    <div style="font-size:12px;color:var(--txt2);line-height:1.7" id="bm-desc"></div>
+    <div class="stepper">
+      <button onclick="adjustBudgetDraft(-1000000)">−</button>
+      <div class="sv2" id="bm-value">—</div>
+      <button onclick="adjustBudgetDraft(1000000)">+</button>
+    </div>
+    <div style="font-size:11px;color:var(--txt3);text-align:center;margin-bottom:14px" id="bm-limit-txt"></div>
+    <button class="btn btn-gold" onclick="saveBudgetDraft()">ذخیره تغییرات</button>
+    <button class="btn btn-sec" style="margin-top:10px" onclick="closeModal('modal-budget')">انصراف</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" style="position:absolute;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg-elevated);border:1px solid var(--border);color:var(--txt);padding:12px 20px;border-radius:14px;font-size:13px;opacity:0;transition:.3s;z-index:300;box-shadow:var(--shadow);pointer-events:none;white-space:nowrap"></div>
+
+</div>
+
+<script>
+/* =========================================================================
+   NEXUS — LOCAL DATA LAYER + MOCK BACKEND + DETERMINISTIC FINANCIAL ENGINE
+   This is a static, front-end-only demo. There is no real server. All
+   "NEXUS Analysis" text below is generated from the numbers in NEXUS_STATE
+   via plain arithmetic (NexusEngine) — never from an external AI call and
+   never exposing any model/provider name, per the invisible-AI principle.
+   ========================================================================= */
+
+const STORAGE_KEY = 'nexus_demo_state_v1';
+
+function defaultState(){
+  return {
+    profile:{ name:'علی رضایی', monthlyIncome:85000000, monthlyExpense:62000000, privacyMode:false },
+    accounts:[
+      {id:'acc-mellat', name:'بانک ملت', type:'حساب جاری', mask:'●●۴۵۶۷', balance:95200000, kind:'account'},
+      {id:'acc-melli', name:'بانک ملی', type:'حساب پس‌انداز', mask:'●●۱۲۳۴', balance:89800000, kind:'account'},
+      {id:'dep-fund', name:'صندوق درآمد ثابت نوین', type:'صندوق سرمایه‌گذاری', annualYield:0.28, balance:120000000, kind:'fund'},
+      {id:'dep-term', name:'سپرده بلندمدت ملت', type:'سپرده بلندمدت', maturity:'۱۴۰۴/۰۶', balance:80000000, kind:'deposit'}
+    ],
+    assets:[
+      {id:'ast-apartment', name:'آپارتمان', category:'ملک', detail:'۱۲۰ متر · تهران', value:772000000, liquid:false, insured:false},
+      {id:'ast-car', name:'خودرو', category:'سایر', detail:'ارزش‌گذاری دستی', value:350000000, liquid:false, insured:true},
+      {id:'ast-gold', name:'طلا', category:'طلا', detail:'۵۰ گرم آب‌شده', value:124000000, liquid:true, insured:false}
+    ],
+    loans:[
+      {id:'loan-mortgage', name:'وام مسکن', principal:500000000, remaining:340000000, monthlyInstallment:8200000, rate:0.18, remainingInstallments:41, nextDue:'۱۴۰۳/۰۹/۱۵', status:'در جریان'}
+    ],
+    insurance:[
+      {id:'ins-thirdparty', name:'شخص ثالث خودرو', category:'خودرو', until:'۱۴۰۴/۰۲', status:'فعال', daysToExpiry:220},
+      {id:'ins-carbody', name:'بدنه خودرو', category:'خودرو', until:'۱۴۰۴/۰۱', status:'اخطار', daysToExpiry:10},
+      {id:'ins-health', name:'درمان تکمیلی', category:'سلامت', until:'۱۴۰۴/۰۶', status:'فعال', daysToExpiry:340}
+    ],
+    budget:{
+      monthLimit:70000000,
+      daysLeft:8,
+      categories:[
+        {id:'housing', icon:'🏠', name:'مسکن', spent:22000000, limit:24000000, color:'var(--blue)'},
+        {id:'food', icon:'🍽', name:'خوراک', spent:14000000, limit:16000000, color:'var(--green)'},
+        {id:'transport', icon:'🚗', name:'حمل‌ونقل', spent:10500000, limit:10000000, color:'var(--red)'},
+        {id:'other', icon:'🎯', name:'سایر', spent:15500000, limit:20000000, color:'var(--purple)'}
+      ]
+    },
+    goals:[
+      {id:'goal-house', icon:'🏠', name:'خرید خانه', current:450000000, target:1000000000, eta:'~۳ سال'},
+      {id:'goal-emergency', icon:'🛡', name:'صندوق اضطراری', current:200000000, target:250000000, coverageMonths:4},
+      {id:'goal-trip', icon:'✈️', name:'سفر', current:60000000, target:100000000}
+    ],
+    notifications:[
+      {id:'n1', title:'هشدار نکسوس', body:'بیمه بدنه خودرو تا ۱۰ روز دیگر منقضی می‌شود', time:'۲ ساعت', color:'red', read:false, linkScreen:'insurance'},
+      {id:'n2', title:'پیش‌بینی بودجه', body:'بودجه حمل‌ونقل شما ۱۰۵٪ مصرف شده است', time:'دیروز', color:'orange', read:false, linkScreen:'budget'},
+      {id:'n3', title:'فرصت نکسوس', body:'نرخ سود صندوق درآمد ثابت به ۲۸٪ رسیده است', time:'دیروز', color:'green', read:false, linkScreen:'accounts'},
+      {id:'n4', title:'هدف محقق شد', body:'صندوق اضطراری شما به ۸۰٪ رسید 🎉', time:'۲ روز', color:'gold', read:true, linkScreen:'goals'},
+      {id:'n5', title:'یادآوری قسط', body:'قسط وام مسکن در ۱۴۰۳/۰۹/۱۵ سررسید می‌شود', time:'۳ روز', color:'blue', read:true, linkScreen:'loans'},
+      {id:'n6', title:'تحلیل نکسوس', body:'امتیاز سلامت مالی شما ۴ واحد بهبود یافت', time:'هفته قبل', color:'purple', read:true, linkScreen:'health'}
+    ],
+    acceptedRecommendations:[]
+  };
+}
+
+let STATE = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){ /* storage unavailable — fall back to in-memory default */ }
+  return defaultState();
+}
+function persist(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); }catch(e){}
+}
+
+/* ---------------- deterministic financial engine ---------------- */
+const NexusEngine = {
+  fmt(n){ return Math.round(n).toLocaleString('en-US'); },
+  fmtM(n){ return (n/1000000).toLocaleString('en-US',{maximumFractionDigits:1})+'M'; },
+  toFa(n){ return String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]); },
+
+  totalCash(){ return STATE.accounts.reduce((s,a)=>s+a.balance,0); },
+  totalAssets(){ return STATE.assets.reduce((s,a)=>s+a.value,0); },
+  netWorth(){ return this.totalCash() + this.totalAssets(); },
+
+  assetAllocation(){
+    const cash = this.totalCash();
+    const nw = this.netWorth();
+    const byCat = {};
+    STATE.assets.forEach(a=>{ byCat[a.category]=(byCat[a.category]||0)+a.value; });
+    byCat['نقد'] = (byCat['نقد']||0) + cash;
+    const colors = {'ملک':'var(--gold)','نقد':'var(--blue)','طلا':'var(--purple)','سایر':'var(--green)'};
+    return Object.entries(byCat).map(([name,value])=>({
+      name, value, pct: nw>0 ? Math.round(value/nw*100) : 0, color: colors[name]||'var(--txt3)'
+    })).sort((a,b)=>b.value-a.value);
+  },
+  liquidityRatio(){
+    const nw = this.netWorth();
+    if(nw<=0) return 0;
+    const liquid = this.totalCash() + STATE.assets.filter(a=>a.liquid).reduce((s,a)=>s+a.value,0);
+    return Math.round(liquid/nw*100);
+  },
+  savingsRate(){
+    const {monthlyIncome,monthlyExpense}=STATE.profile;
+    if(monthlyIncome<=0) return 0;
+    return Math.round((monthlyIncome-monthlyExpense)/monthlyIncome*100);
+  },
+  expenseRatio(){
+    const {monthlyIncome,monthlyExpense}=STATE.profile;
+    if(monthlyIncome<=0) return 0;
+    return Math.round(monthlyExpense/monthlyIncome*100);
+  },
+  dti(){
+    const {monthlyIncome}=STATE.profile;
+    const totalInstallments = STATE.loans.reduce((s,l)=>s+l.monthlyInstallment,0);
+    if(monthlyIncome<=0) return 0;
+    return Math.round(totalInstallments/monthlyIncome*100);
+  },
+  maxLoanCapacity(){
+    // Simple affordability rule: keep total DTI at or below 40%, existing installments already committed.
+    const {monthlyIncome}=STATE.profile;
+    const existing = STATE.loans.reduce((s,l)=>s+l.monthlyInstallment,0);
+    const targetDTI = 0.40;
+    const room = Math.max(0, monthlyIncome*targetDTI - existing);
+    return { maxMonthlyInstallment: Math.round(room) };
+  },
+  emergencyCoverageMonths(){
+    const emergencyGoal = STATE.goals.find(g=>g.id==='goal-emergency');
+    const {monthlyExpense}=STATE.profile;
+    if(!emergencyGoal || monthlyExpense<=0) return 0;
+    return Math.round((emergencyGoal.current/monthlyExpense)*10)/10;
+  },
+  insuranceCoverageScore(){
+    const activeCount = STATE.insurance.filter(i=>i.status!=='منقضی').length;
+    const insurableAssets = STATE.assets.length;
+    const insuredAssets = STATE.assets.filter(a=>a.insured).length;
+    const assetCoverage = insurableAssets>0 ? insuredAssets/insurableAssets : 1;
+    const policyHealth = STATE.insurance.every(i=>i.daysToExpiry>15) ? 1 : 0.8;
+    return Math.round(assetCoverage*70 + policyHealth*30);
+  },
+  budgetTotals(){
+    const b = STATE.budget;
+    const spent = b.categories.reduce((s,c)=>s+c.spent,0);
+    return { spent, limit:b.monthLimit, pct: b.monthLimit>0?Math.round(spent/b.monthLimit*100):0 };
+  },
+  transportOverspendPct(){
+    const t = STATE.budget.categories.find(c=>c.id==='transport');
+    if(!t || t.limit<=0) return 0;
+    return Math.round((t.spent-t.limit)/t.limit*100);
+  },
+  healthBreakdown(){
+    // Deterministic sub-scores from the same figures shown elsewhere in the app.
+    const savings = this.savingsRate();
+    const dti = this.dti();
+    const liquidity = this.liquidityRatio();
+    const insurance = this.insuranceCoverageScore();
+    const cashFlowScore = Math.max(0, Math.min(100, Math.round(100 - this.expenseRatio()*0.4)));
+    const debtScore = Math.max(0, Math.min(100, Math.round(100 - dti*1.5)));
+    const savingsScore = Math.max(0, Math.min(100, Math.round(savings*3)));
+    const liquidityScore = Math.max(0, Math.min(100, liquidity*3));
+    const goalsProgress = Math.round(STATE.goals.reduce((s,g)=>s+(g.current/g.target),0)/STATE.goals.length*100);
+    return [
+      {name:'جریان نقدی', value:cashFlowScore},
+      {name:'بدهی', value:debtScore},
+      {name:'پس‌انداز', value:savingsScore},
+      {name:'بیمه', value:insurance},
+      {name:'نقدشوندگی', value:liquidityScore},
+      {name:'اهداف', value:goalsProgress}
+    ];
+  },
+  healthScore(){
+    const parts = this.healthBreakdown();
+    return Math.round(parts.reduce((s,p)=>s+p.value,0)/parts.length);
+  },
+  amortization(principal, annualRate, months){
+    // Standard equal-installment (French) amortization — deterministic formula, not an estimate.
+    const r = annualRate/12;
+    if(r===0) return Math.round(principal/months);
+    const payment = principal * r / (1 - Math.pow(1+r, -months));
+    return Math.round(payment);
+  }
+};
+
+/* ---------------- mock backend (simulates network latency) ---------------- */
+const NexusBackend = {
+  _delay(ms){ return new Promise(res=>setTimeout(res, ms)); },
+  async getState(){ await this._delay(120); return STATE; },
+  async markNotificationRead(id){
+    await this._delay(150);
+    const n = STATE.notifications.find(x=>x.id===id);
+    if(n) n.read = true;
+    persist();
+    return n;
+  },
+  async togglePrivacy(){
+    await this._delay(100);
+    STATE.profile.privacyMode = !STATE.profile.privacyMode;
+    persist();
+    return STATE.profile.privacyMode;
+  },
+  async updateBudgetCategory(catId, newSpent){
+    await this._delay(200);
+    const c = STATE.budget.categories.find(c=>c.id===catId);
+    if(c) c.spent = Math.max(0, newSpent);
+    persist();
+    return c;
+  },
+  async acceptRecommendation(recId){
+    await this._delay(250);
+    if(!STATE.acceptedRecommendations.includes(recId)) STATE.acceptedRecommendations.push(recId);
+    if(recId==='transport-budget'){
+      const t = STATE.budget.categories.find(c=>c.id==='transport');
+      if(t) t.spent = Math.max(0, Math.round(t.spent*0.82)); // simulated adherence to the recommendation
+    }
+    if(recId==='fire-insurance'){
+      const apt = STATE.assets.find(a=>a.id==='ast-apartment');
+      if(apt) apt.insured = true;
+    }
+    persist();
+    return STATE;
+  }
+};
+
+/* ---------------- navigation ---------------- */
+const NAV = [
+  {id:'dashboard',label:'خانه',icon:'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10'},
+  {id:'accounts',label:'حساب‌ها',icon:'M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M16 14v3'},
+  {id:'assets',label:'دارایی‌ها',icon:'M12 2l3 7h7l-6 5 2 8-6-4-6 4 2-8-6-5h7z'},
+  {id:'insights',label:'تحلیل',icon:'M3 3v18h18M7 14l4-4 4 4 5-5'},
+  {id:'services',label:'خدمات',icon:'M13 2L3 14h7l-1 8 10-12h-7l1-8z'},
+];
+function buildNav(containerId){
+  const c=document.getElementById(containerId);
+  c.innerHTML=NAV.map(n=>`<div class="nb" data-id="${n.id}" onclick="go('${n.id}');setNav('${n.id}')"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="${n.icon}"/></svg><div class="nl">${n.label}</div></div>`).join('');
+}
+['nav-main','nav-insights','nav-services'].forEach(buildNav);
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  document.querySelectorAll('.scroll').forEach(s=>s.scrollTop=0);
+  renderScreen(id);
+}
+function setNav(active){
+  document.querySelectorAll('.bnav .nb').forEach(nb=>{
+    nb.classList.toggle('active', nb.dataset.id===active);
+  });
+}
+function showOnb(step){
+  ['lang','info','ready'].forEach(s=>document.getElementById('onb-'+s).style.display='none');
+  document.getElementById('onb-'+step).style.display='flex';
+}
+function selLang(el){document.querySelectorAll('.lang').forEach(l=>l.classList.remove('sel'));el.classList.add('sel')}
+function lTab(el,show){
+  el.parentElement.querySelectorAll('.tb').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['l-active','l-offers'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById(show).style.display='block';
+}
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(20px)'},1800);
+}
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+/* ---------------- rendering ---------------- */
+function money(n){ return NexusEngine.fmt(n); }
+
+function renderDashboard(){
+  const e = NexusEngine;
+  document.getElementById('db-networth').textContent = money(e.netWorth());
+  document.getElementById('db-networth-chg').innerHTML = '↑ <span class="num">3.2%</span> نسبت به ماه گذشته';
+  document.getElementById('db-income').textContent = e.fmtM(STATE.profile.monthlyIncome);
+  document.getElementById('db-expense').textContent = e.fmtM(STATE.profile.monthlyExpense);
+  document.getElementById('db-savingsrate').textContent = e.savingsRate()+'%';
+
+  const score = e.healthScore();
+  document.getElementById('db-health-score').textContent = score;
+  document.getElementById('db-health-ring').setAttribute('stroke-dashoffset', Math.round(213*(1-score/100)));
+  document.getElementById('db-health-pill').textContent = score>=70?'وضعیت خوب':score>=45?'نیازمند توجه':'وضعیت ضعیف';
+
+  const legend = document.getElementById('db-alloc-legend');
+  legend.innerHTML = e.assetAllocation().slice(0,4).map(a=>
+    `<div class="lr"><div class="ll"><span class="dot" style="background:${a.color}"></span>${a.name}</div><span class="lv">${a.pct}%</span></div>`
+  ).join('');
+
+  const rec = STATE.acceptedRecommendations.includes('transport-budget');
+  const recCard = document.getElementById('db-recommendation-card');
+  if(rec){
+    document.getElementById('db-recommendation-msg').innerHTML = 'پیشنهاد قبلی درباره <b>حمل‌ونقل</b> اعمال شد. مصرف این دسته اکنون به روند بودجه نزدیک‌تر است.';
+    recCard.querySelector('button.btn-gold') && (recCard.querySelector('button.btn-gold').outerHTML = '<span class="pill p-green" style="flex:1;text-align:center;padding:10px">✓ اعمال شد</span>');
+  }
+}
+
+function renderAccounts(){
+  document.getElementById('acc-total').textContent = money(STATE.accounts.filter(a=>a.kind==='account').reduce((s,a)=>s+a.balance,0));
+}
+
+function renderAssets(){
+  const e = NexusEngine;
+  document.getElementById('ast-networth').textContent = money(e.netWorth());
+  document.getElementById('ast-liquidity').textContent = e.toFa(e.liquidityRatio())+'٪';
+  const legend = document.getElementById('ast-alloc-legend');
+  legend.innerHTML = e.assetAllocation().map(a=>
+    `<div class="lr"><div class="ll"><span class="dot" style="background:${a.color}"></span>${a.name}</div><span class="lv">${a.pct}% · ${e.fmtM(a.value)}</span></div>`
+  ).join('');
+}
+
+function renderBudget(){
+  const e = NexusEngine;
+  const t = e.budgetTotals();
+  document.getElementById('bud-spent').textContent = money(t.spent);
+  document.getElementById('bud-limit').textContent = '/ '+e.fmtM(t.limit);
+  document.getElementById('bud-fill').style.width = Math.min(100,t.pct)+'%';
+  document.getElementById('bud-pct').textContent = e.toFa(t.pct)+'٪ مصرف شده';
+
+  const cats = document.getElementById('bud-categories');
+  cats.innerHTML = STATE.budget.categories.map(c=>{
+    const pct = c.limit>0?Math.round(c.spent/c.limit*100):0;
+    const over = pct>100;
+    return `<div class="bd-item">
+      <div class="bh"><span class="bn">${c.icon} ${c.name}</span>
+      <span class="bv" style="${over?'color:var(--red)':''}"><span class="num money">${e.fmtM(c.spent)}</span> / ${e.fmtM(c.limit)}</span></div>
+      <div class="prog"><div class="fill" style="width:${Math.min(100,pct)}%;background:${over?'var(--red)':c.color}"></div></div>
+      <div style="text-align:left;margin-top:4px"><span class="more" style="font-size:12px;cursor:pointer" onclick="openBudgetEditor('${c.id}')">ویرایش</span></div>
+    </div>`;
+  }).join('');
+
+  const overPct = e.transportOverspendPct();
+  document.getElementById('bud-forecast-msg').innerHTML = overPct>0
+    ? `دسته <b>حمل‌ونقل</b> از بودجه عبور کرده است. اگر با این روند ادامه دهید، تا پایان ماه بودجه حمل‌ونقل را <b>${e.toFa(overPct)}٪</b> رد خواهید کرد.`
+    : 'همه دسته‌های بودجه در محدوده تعریف‌شده هستند.';
+}
+
+function renderHealth(){
+  const e = NexusEngine;
+  const score = e.healthScore();
+  document.getElementById('hl-score').textContent = score;
+  document.getElementById('hl-ring').setAttribute('stroke-dashoffset', Math.round(301*(1-score/100)));
+  document.getElementById('hl-pill').textContent = score>=70?'وضعیت خوب':score>=45?'نیازمند توجه':'وضعیت ضعیف';
+
+  const breakdown = document.getElementById('hl-breakdown');
+  breakdown.innerHTML = e.healthBreakdown().map(b=>{
+    const color = b.value>=70?'var(--green)':b.value>=45?'var(--orange)':'var(--red)';
+    return `<div class="bd-item"><div class="bh"><span class="bn">${b.name}</span><span class="bv" style="color:${color}">${e.toFa(b.value)}</span></div><div class="prog"><div class="fill" style="width:${b.value}%;background:${color}"></div></div></div>`;
+  }).join('');
+
+  const kpis = document.getElementById('hl-kpis');
+  kpis.innerHTML = renderKpiGrid();
+  const ins2 = document.getElementById('ins-kpis'); if(ins2) ins2.innerHTML = renderKpiGrid();
+  const insScore = document.getElementById('ins-score'); if(insScore) insScore.textContent = score;
+  const insRing = document.getElementById('ins-ring'); if(insRing) insRing.setAttribute('stroke-dashoffset', Math.round(301*(1-score/100)));
+}
+function renderKpiGrid(){
+  const e = NexusEngine;
+  const savings = e.savingsRate(), expR = e.expenseRatio(), dti = e.dti(), emergency = e.emergencyCoverageMonths();
+  return `
+    <div class="kpi" onclick="toast('نرخ پس‌انداز = (درآمد − هزینه) ÷ درآمد')"><div class="kh"><div class="ki" style="background:rgba(52,199,89,.14)"><svg fill="none" stroke="var(--green)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2v20M6 8h12M6 16h12"/></svg></div><div class="kn">نرخ پس‌انداز</div></div><div class="kv"><span class="num">${savings}%</span></div><div class="kc up">↑ بالاتر از میانگین</div></div>
+    <div class="kpi" onclick="toast('نسبت هزینه = هزینه ÷ درآمد')"><div class="kh"><div class="ki" style="background:rgba(74,144,226,.14)"><svg fill="none" stroke="var(--blue)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 4 4 5-5"/></svg></div><div class="kn">نسبت هزینه</div></div><div class="kv"><span class="num">${expR}%</span></div><div class="kc neu">متعادل</div></div>
+    <div class="kpi" onclick="toast('DTI = مجموع اقساط ماهانه ÷ درآمد ماهانه')"><div class="kh"><div class="ki" style="background:var(--gold-glow)"><svg fill="none" stroke="var(--gold)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="kn">DTI</div></div><div class="kv"><span class="num">${dti}%</span></div><div class="kc ${dti<=40?'up':'dn'}">${dti<=40?'سالم':'بالا'}</div></div>
+    <div class="kpi" onclick="toast('پوشش اضطراری = موجودی صندوق اضطراری ÷ هزینه ماهانه')"><div class="kh"><div class="ki" style="background:rgba(155,126,222,.14)"><svg fill="none" stroke="var(--purple)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="kn">پوشش اضطراری</div></div><div class="kv"><span class="num">${emergency}</span> <span style="font-size:13px">ماه</span></div><div class="kc neu">هدف: ۶ ماه</div></div>
+  `;
+}
+
+function renderNotifications(){
+  const list = document.getElementById('notif-list');
+  const colorMap = {red:'rgba(255,69,58,.14)',orange:'rgba(255,159,10,.14)',green:'rgba(52,199,89,.14)',gold:'var(--gold-glow)',blue:'rgba(74,144,226,.14)',purple:'rgba(155,126,222,.14)'};
+  const textColorMap = {red:'var(--red)',orange:'var(--orange)',green:'var(--green)',gold:'var(--gold)',blue:'var(--blue)',purple:'var(--purple)'};
+  list.innerHTML = STATE.notifications.map(n=>`
+    <div class="alert ${n.read?'read':'unread'}" onclick="markNotificationRead('${n.id}')">
+      <div class="ai" style="background:${colorMap[n.color]};color:${textColorMap[n.color]}">${n.read?'✓':'●'}</div>
+      <div class="txt"><div class="at">${n.title}</div><div class="ad">${n.body}</div></div>
+      <span class="time">${n.time}</span>
+    </div>`).join('');
+  updateNotifBadge();
+}
+function updateNotifBadge(){
+  const unread = STATE.notifications.filter(n=>!n.read).length;
+  document.querySelectorAll('.badge-dot').forEach(b=>{ b.style.display = unread>0 ? 'block':'none'; });
+}
+async function markNotificationRead(id){
+  const n = await NexusBackend.markNotificationRead(id);
+  renderNotifications();
+  if(n) toast('اعلان به‌عنوان خوانده‌شده علامت خورد');
+}
+
+async function togglePrivacyMode(){
+  const on = await NexusBackend.togglePrivacy();
+  document.body.classList.toggle('privacy-on', on);
+  document.getElementById('privacy-toggle').classList.toggle('on', on);
+  toast(on ? 'حالت حریم خصوصی فعال شد' : 'حالت حریم خصوصی غیرفعال شد');
+}
+
+async function acceptRecommendation(recId){
+  await NexusBackend.acceptRecommendation(recId);
+  renderAll();
+  toast('پیشنهاد نکسوس اعمال شد ✓');
+}
+
+/* ---------------- detail modals ---------------- */
+function openAccountDetail(id, mode){
+  const a = STATE.accounts.find(x=>x.id===id);
+  if(!a) return;
+  document.getElementById('dm-title').textContent = a.name;
+  const rows = [
+    ['نوع حساب', a.type],
+    ['شماره', a.mask||'—'],
+    ['موجودی', money(a.balance)+' تومان'],
+  ];
+  if(a.annualYield) rows.push(['بازده سالانه', Math.round(a.annualYield*100)+'%']);
+  if(a.maturity) rows.push(['سررسید', a.maturity]);
+  document.getElementById('dm-body').innerHTML = (mode==='history'
+    ? '<div style="font-size:13px;color:var(--txt2);line-height:1.8">تاریخچه تراکنش‌ها در این نسخه نمایشی، بدون اتصال به هسته مالی واقعی، شبیه‌سازی نشده است. در نسخه محصول واقعی، این بخش تراکنش‌های واقعی حساب را نمایش می‌دهد.</div>'
+    : rows.map(r=>`<div class="dm-row"><span class="dl">${r[0]}</span><span class="dv">${r[1]}</span></div>`).join(''));
+  openModal('modal-detail');
+}
+function openAssetDetail(id){
+  const a = STATE.assets.find(x=>x.id===id);
+  if(!a) return;
+  document.getElementById('dm-title').textContent = a.name;
+  const rows = [
+    ['دسته دارایی', a.category],
+    ['توضیح', a.detail],
+    ['ارزش فعلی', money(a.value)+' تومان'],
+    ['سهم از دارایی خالص', NexusEngine.toFa(Math.round(a.value/NexusEngine.netWorth()*100))+'٪'],
+    ['نقدشوندگی', a.liquid?'نقدشونده':'غیرنقدشونده'],
+    ['وضعیت بیمه', a.insured?'بیمه‌شده':'بیمه‌نشده']
+  ];
+  document.getElementById('dm-body').innerHTML = rows.map(r=>`<div class="dm-row"><span class="dl">${r[0]}</span><span class="dv">${r[1]}</span></div>`).join('');
+  openModal('modal-detail');
+}
+function openLoanDetail(id){
+  const l = STATE.loans.find(x=>x.id===id);
+  if(!l) return;
+  document.getElementById('dm-title').textContent = l.name;
+  const paidPct = Math.round((1 - l.remaining/l.principal)*100);
+  const rows = [
+    ['مبلغ اولیه', money(l.principal)+' تومان'],
+    ['باقی‌مانده', money(l.remaining)+' تومان'],
+    ['درصد پرداخت‌شده', paidPct+'٪'],
+    ['قسط ماهانه', money(l.monthlyInstallment)+' تومان'],
+    ['اقساط باقی‌مانده', NexusEngine.toFa(l.remainingInstallments)],
+    ['قسط بعدی', l.nextDue],
+    ['نرخ سود', Math.round(l.rate*100)+'%']
+  ];
+  document.getElementById('dm-body').innerHTML = rows.map(r=>`<div class="dm-row"><span class="dl">${r[0]}</span><span class="dv">${r[1]}</span></div>`).join('');
+  openModal('modal-detail');
+}
+function openInsuranceDetail(id){
+  const i = STATE.insurance.find(x=>x.id===id);
+  if(!i) return;
+  document.getElementById('dm-title').textContent = i.name;
+  const rows = [
+    ['دسته', i.category],
+    ['اعتبار تا', i.until],
+    ['وضعیت', i.status],
+    ['روز تا انقضا', NexusEngine.toFa(i.daysToExpiry)]
+  ];
+  document.getElementById('dm-body').innerHTML = rows.map(r=>`<div class="dm-row"><span class="dl">${r[0]}</span><span class="dv">${r[1]}</span></div>`).join('');
+  openModal('modal-detail');
+}
+function openGoalDetail(id){
+  const g = STATE.goals.find(x=>x.id===id);
+  if(!g) return;
+  document.getElementById('dm-title').textContent = g.icon+' '+g.name;
+  const pct = Math.round(g.current/g.target*100);
+  const rows = [
+    ['پیشرفت', pct+'٪'],
+    ['مبلغ فعلی', money(g.current)+' تومان'],
+    ['هدف', money(g.target)+' تومان'],
+    ['باقی‌مانده', money(g.target-g.current)+' تومان']
+  ];
+  if(g.eta) rows.push(['زمان تقریبی رسیدن', g.eta]);
+  if(g.coverageMonths) rows.push(['پوشش فعلی', NexusEngine.toFa(g.coverageMonths)+' ماه هزینه']);
+  document.getElementById('dm-body').innerHTML = rows.map(r=>`<div class="dm-row"><span class="dl">${r[0]}</span><span class="dv">${r[1]}</span></div>`).join('');
+  openModal('modal-detail');
+}
+function calcInstallment(principal, rate, months, name){
+  const payment = NexusEngine.amortization(principal, rate, months);
+  document.getElementById('dm-title').textContent = name;
+  const rows = [
+    ['مبلغ وام', money(principal)+' تومان'],
+    ['نرخ سود سالانه', Math.round(rate*100)+'%'],
+    ['مدت بازپرداخت', NexusEngine.toFa(months)+' ماه'],
+    ['قسط ماهانه محاسبه‌شده', money(payment)+' تومان']
+  ];
+  document.getElementById('dm-body').innerHTML =
+    '<div style="font-size:12px;color:var(--txt2);margin-bottom:10px">محاسبه بر اساس فرمول استاندارد اقساط مساوی (روش فرانسوی) انجام شده است.</div>'
+    + rows.map(r=>`<div class="dm-row"><span class="dl">${r[0]}</span><span class="dv">${r[1]}</span></div>`).join('');
+  openModal('modal-detail');
+}
+
+/* ---------------- budget category editor ---------------- */
+let budgetDraft = null;
+function openBudgetEditor(catId){
+  const c = STATE.budget.categories.find(x=>x.id===catId);
+  if(!c) return;
+  budgetDraft = {id:catId, value:c.spent};
+  document.getElementById('bm-title').textContent = c.icon+' '+c.name;
+  document.getElementById('bm-desc').textContent = 'مبلغ مصرف‌شده این دسته را برای شبیه‌سازی یک تراکنش جدید تنظیم کنید.';
+  document.getElementById('bm-limit-txt').textContent = 'سقف بودجه این دسته: '+NexusEngine.fmtM(c.limit)+' تومان';
+  document.getElementById('bm-value').textContent = NexusEngine.fmt(budgetDraft.value)+' تومان';
+  openModal('modal-budget');
+}
+function adjustBudgetDraft(delta){
+  if(!budgetDraft) return;
+  budgetDraft.value = Math.max(0, budgetDraft.value+delta);
+  document.getElementById('bm-value').textContent = NexusEngine.fmt(budgetDraft.value)+' تومان';
+}
+async function saveBudgetDraft(){
+  if(!budgetDraft) return;
+  await NexusBackend.updateBudgetCategory(budgetDraft.id, budgetDraft.value);
+  closeModal('modal-budget');
+  renderAll();
+  toast('بودجه به‌روزرسانی شد');
+}
+
+/* ---------------- NEXUS Advisor (deterministic, rule-based) ---------------- */
+function advisorAnswer(q){
+  const e = NexusEngine;
+  if(q.includes('وام')){
+    const cap = e.maxLoanCapacity();
+    return `بر اساس <b>DTI ${e.dti()}٪</b> و درآمد ماهانه <b>${e.fmtM(STATE.profile.monthlyIncome)}</b>، ظرفیت قسط ماهانه اضافه شما تا سقف <b>${e.fmtM(cap.maxMonthlyInstallment)}</b> است بدون آنکه DTI از ۴۰٪ عبور کند. این محاسبه بر پایه توان بازپرداخت فعلی شما انجام شده است.`;
+  }
+  if(q.includes('سبد') || q.includes('دارایی')){
+    const alloc = e.assetAllocation();
+    const top = alloc[0];
+    return `ثروت شما <b>${top.pct}٪</b> در ${top.name} متمرکز است و نقدشوندگی سبد <b>${e.liquidityRatio()}٪</b> است. برای تعادل بهتر، افزایش نسبت دارایی‌های نقدشونده می‌تواند ریسک را کاهش دهد.`;
+  }
+  if(q.includes('پس‌انداز') || q.includes('پس انداز')){
+    const overPct = e.transportOverspendPct();
+    return `نرخ پس‌انداز فعلی شما <b>${e.savingsRate()}٪</b> است. بزرگ‌ترین فرصت، دسته <b>حمل‌ونقل</b> است که ${Math.max(0,overPct)}٪ بالاتر از سقف بودجه است. کاهش آن می‌تواند نرخ پس‌انداز را افزایش دهد.`;
+  }
+  if(q.includes('بیمه')){
+    const score = e.insuranceCoverageScore();
+    const uninsured = STATE.assets.filter(a=>!a.insured);
+    const gap = uninsured[0];
+    return `پوشش بیمه‌ای شما <b>${score}٪</b> است. ${STATE.insurance.filter(i=>i.status==='فعال').length} بیمه فعال دارید` + (gap? ` اما <b>${gap.name}</b> شما بیمه ندارد. این مهم‌ترین شکاف پوشش شماست.`:'.');
+  }
+  return 'برای این سؤال، تحلیل مشخصی در داده‌های مالی فعلی شما یافت نشد. می‌توانید سؤال را دقیق‌تر یا به‌صورت دیگری مطرح کنید.';
+}
+function ask(q){
+  const area=document.getElementById('chat-area');
+  area.insertAdjacentHTML('beforeend',`<div class="chat-msg user">${q}</div>`);
+  const ans = advisorAnswer(q);
+  setTimeout(()=>{
+    area.insertAdjacentHTML('beforeend',`<div class="chat-msg nexus">${ans}</div>`);
+    document.getElementById('advisor-scroll').scrollTop=99999;
+  },450);
+  document.getElementById('advisor-scroll').scrollTop=99999;
+}
+
+/* ---------------- master render dispatch ---------------- */
+function renderScreen(id){
+  if(id==='dashboard') renderDashboard();
+  if(id==='accounts') renderAccounts();
+  if(id==='assets') renderAssets();
+  if(id==='budget') renderBudget();
+  if(id==='health') renderHealth();
+  if(id==='insights') renderHealth();
+  if(id==='notifications') renderNotifications();
+}
+function renderAll(){
+  renderDashboard(); renderAccounts(); renderAssets(); renderBudget(); renderHealth(); renderNotifications();
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  if(STATE.profile.privacyMode){
+    document.body.classList.add('privacy-on');
+    const pt = document.getElementById('privacy-toggle'); if(pt) pt.classList.add('on');
+  }
+  renderAll();
+});
+
+/* ---------------- PWA: service worker registration ---------------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('service-worker.js').catch(function(){ /* offline-first is best-effort in this demo */ });
+  });
+}
+</script>
+</body>
+</html>
